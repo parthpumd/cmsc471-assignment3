@@ -196,6 +196,16 @@
       adjusted:"NOAA’s adjusted series removes the typical seasonal cycle. Missing values are not drawn.",
       offset:"Zero is each year’s own annual mean. This emphasizes the shape of the seasonal swing; use monthly concentration to compare actual levels."
     }[state.mode];
+    const swing = model.seasonalSwing(state.year, state.mode);
+    if (swing) {
+      const annualChange = model.change(state.year);
+      $("month-caption").textContent += ` In ${state.year}, the ${longMonths[swing.high.month - 1]} high and ${longMonths[swing.low.month - 1]} low in this view differ by ${ppm(swing.amplitude)} ppm.`;
+      $("month-caption").textContent += annualChange == null
+        ? " 1959 has no previous complete year, so there is no annual change to compare."
+        : ` That year’s annual mean changed by ${signed(annualChange)} ppm from ${state.year - 1}.`;
+    } else {
+      $("month-caption").textContent += ` ${state.year} does not have two available monthly values in this view, so the seasonal swing is not shown.`;
+    }
     $("station-note").hidden = ![2022,2023].includes(state.year)&&![2022,2023].includes(state.compare);
     $("table-caption").textContent = `Published monthly values for ${state.year}`;
     $("month-table").replaceChildren(...focus.map(row=>{

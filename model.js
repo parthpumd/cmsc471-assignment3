@@ -51,7 +51,15 @@
       }, null);
     }
 
-    return {years, annual: year => annualByYear.get(year), change, months, monthGap, largestMonthlyDrop};
+    function seasonalSwing(year, mode = "observed") {
+      const rows = months(year, mode).filter(row => Number.isFinite(row.value));
+      if (rows.length < 2) return null;
+      const high = rows.reduce((best, row) => row.value > best.value ? row : best);
+      const low = rows.reduce((best, row) => row.value < best.value ? row : best);
+      return {high, low, amplitude: high.value - low.value};
+    }
+
+    return {years, annual: year => annualByYear.get(year), change, months, monthGap, largestMonthlyDrop, seasonalSwing};
   }
 
   if (typeof module !== "undefined" && module.exports) module.exports = {createModel};
