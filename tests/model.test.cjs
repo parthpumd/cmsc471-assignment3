@@ -61,3 +61,19 @@ test("drop detection skips gaps and missing values, and uses the earliest tie",(
   assert.equal(tie.from.month,1);
   close(tie.delta,-1);
 });
+
+test("seasonal swing uses the selected series and ignores unavailable values",()=>{
+  const observed=m.seasonalSwing(2025);
+  assert.equal(observed.high.month,5);
+  assert.equal(observed.low.month,9);
+  close(observed.amplitude,6.14);
+  close(m.seasonalSwing(2025,"adjusted").amplitude,2.31);
+  assert.equal(m.seasonalSwing(2099),null);
+  const sparse=createModel({annual:[{year:2000,ppm:310}],monthly:[
+    {year:2000,month:1,ppm:310,adjusted:null},{year:2000,month:2,ppm:310,adjusted:307},
+    {year:2000,month:3,ppm:300,adjusted:null},{year:2000,month:4,ppm:300,adjusted:null}
+  ]});
+  assert.equal(sparse.seasonalSwing(2000).high.month,1);
+  assert.equal(sparse.seasonalSwing(2000).low.month,3);
+  assert.equal(sparse.seasonalSwing(2000,"adjusted"),null);
+});

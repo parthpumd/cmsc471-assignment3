@@ -75,5 +75,17 @@ test("toggle annotates the selected year's largest drop and updates with mode",(
   button.click();
   assert.equal(button.getAttribute("aria-pressed"),"false");
   assert.equal(get("drop-detail").textContent,"");
+  assert.equal(get("monthly-chart").querySelectorAll(".drop-band").length,0);
+  dom.window.close();
+});
+
+test("the seasonal range caption compares the current view with annual growth",()=>{
+  const {dom,get,update}=prepare(900);
+  assert.match(get("month-caption").textContent,/May high and September low.*6\.14 ppm/);
+  assert.match(get("month-caption").textContent,/annual mean changed by \+2\.74 ppm/);
+  update("monthly-mode","adjusted");
+  assert.match(get("month-caption").textContent,/2\.31 ppm/);
+  update("focus-year","1959");
+  assert.match(get("month-caption").textContent,/1959 has no previous complete year/);
   dom.window.close();
 });
