@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Same Air, Two Clocks | CMSC 471</title>
+  <meta name="description" content="An interactive explanation of seasonal swings and long-run growth in atmospheric carbon dioxide.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data/observations.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <a class="brand" href="#main">Atmospheric CO₂</a>
+    <nav aria-label="Page sections"><a href="#record">The record</a><a href="#seasonal">The seasons</a><a href="#methods">About the data</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <p class="eyebrow">NOAA MAUNA LOA CO₂ RECORD · 1959–2025</p>
+      <h1>The same air,<br><span>two clocks.</span></h1>
+      <p class="intro">CO₂ can fall for months while the long-term level rises. Explore the Mauna Loa record to see how the seasonal cycle, the annual level, and the pace of growth tell different stories.</p>
+      <div class="hero-meta"><span>67 complete calendar years</span><span>804 monthly records</span><span>Parts per million in dry air</span></div>
+    </section>
+
+    <section class="panel" id="record">
+      <div class="section-top"><p class="eyebrow">01 · THE LONG RECORD</p><span class="pill">Annual comparisons</span></div>
+      <h2>Slower growth isn’t a lower level.</h2>
+      <p class="deck">The line shows how much CO₂ was in the air. The bars show how much that level changed from the previous year. Select a year to see both values and its monthly cycle below.</p>
+      <div class="controls" aria-label="Annual controls">
+        <label>Focus year <select id="focus-year"></select></label>
+        <label class="range-control">Scrub the years <input id="year-slider" type="range" min="1959" max="2025" value="2025" aria-label="Focus year slider"></label>
+        <div class="preset-wrap"><button type="button" id="story-start">Start of record</button><button type="button" id="story-slow">Slower growth in 2025</button></div>
+      </div>
+      <div id="metrics" class="metrics" aria-live="polite"></div>
+      <div class="chart-frame"><svg id="annual-chart" role="img" aria-label="Annual mean CO₂ concentration"></svg></div>
+      <div class="chart-frame chart-second"><svg id="change-chart" role="img" aria-label="Year-over-year difference in mean CO₂"></svg></div>
+      <p class="caption" id="record-note">Pick a year in either chart. The change bars begin at zero, and 1959 has no bar because there is no previous complete year in the view.</p>
+    </section>
+
+    <section class="panel dark" id="seasonal">
+      <div class="section-top"><p class="eyebrow">02 · THE SEASONAL CYCLE</p><span class="pill">Month by month</span></div>
+      <h2>Same month. Different atmosphere.</h2>
+      <p class="deck">A seasonal drop doesn’t answer whether CO₂ fell compared with the same time last year. Compare two years on one scale, or remove the typical seasonal swing to see what changes.</p>
+      <div class="controls dark-controls">
+        <label>Compare with <select id="compare-year"></select></label>
+        <label>View <select id="monthly-mode"><option value="observed">Monthly concentration</option><option value="adjusted">Seasonally adjusted</option><option value="offset">Relative to each year’s mean</option></select></label>
+        <button type="button" id="previous-year">Use previous year</button>
+        <button type="button" id="show-drop" aria-pressed="false" aria-controls="monthly-chart drop-detail">Highlight biggest drop</button>
+      </div>
+      <div class="legend" id="month-legend"></div>
+      <p class="drop-detail" id="drop-detail" aria-live="polite"></p>
+      <div class="chart-frame"><svg id="monthly-chart" role="img" aria-label="Monthly comparison of the selected years"></svg></div>
+      <div class="month-readout">
+        <label>Inspect month <select id="month-select"></select></label>
+        <p id="month-detail" aria-live="polite"></p>
+      </div>
+      <p class="caption" id="month-caption"></p>
+      <p class="station-note" id="station-note" hidden>NOAA paused Mauna Loa measurements after the November 2022 eruption. Part of the record from December 2022 to July 4, 2023 comes from Maunakea.</p>
+    </section>
+
+    <section class="panel" id="methods">
+      <p class="eyebrow">03 · SOURCES AND METHODS</p>
+      <h2>What the record can tell us.</h2>
+      <div class="method-grid">
+        <article><h3>Measurements, not estimates of emissions</h3><p>These are dry-air CO₂ mole fractions at a long-running Hawaiʻi observatory record, measured in ppm. The charts neither estimate emissions nor attribute the changes to specific events. The early observations are from Scripps; NOAA continues the combined record. NOAA fills some gaps in its published series.</p><p>Sources: <a href="https://gml.noaa.gov/ccgg/trends/mlo.html">NOAA GML, Trends in Atmospheric Carbon Dioxide</a>, with Scripps Institution of Oceanography observations. <a href="data/co2_annmean_mlo.txt" download>Annual snapshot</a> · <a href="data/co2_mm_mlo.txt" download>Monthly snapshot</a>.</p></article>
+        <article><h3>How to read the comparisons</h3><p>Annual change is the difference between consecutive annual means, not NOAA’s separate growth-rate product. Relative-to-mean mode subtracts each year’s published annual level from its own monthly values. The adjusted mode uses NOAA’s provided seasonal correction.</p><p>NOAA’s charts informed the measured/adjusted distinction. This project uses linked SVG charts with a common year selection and same-month inspection.</p></article>
+      </div>
+      <details><summary>Show the focus year’s source values</summary><div class="table-wrap"><table><caption id="table-caption">Monthly values</caption><thead><tr><th scope="col">Month</th><th scope="col">Monthly ppm</th><th scope="col">Adjusted ppm</th><th scope="col">Days with data</th></tr></thead><tbody id="month-table"></tbody></table></div></details>
+      <h3>Project and AI disclosure</h3>
+      <p><strong>Team:</strong> Parth Patel and Pratyaksh.</p>
+      <p>ChatGPT helped scope the project, locate NOAA data, write the prototype, rewrite the biggest-drop calculation using Array.reduce in model.js, and draft the documentation. The observations come from NOAA and Scripps, not AI.</p>
+      <p>To run the project locally, open <code>index.html</code> in a browser. No installation is required.</p>
+    </section>
+    <footer>CMSC 471 · Assignment 3 · NOAA Global Monitoring Laboratory and Scripps Institution of Oceanography</footer>
+  </main>
+  <noscript>This visualization needs JavaScript to draw and link the charts.</noscript>
+</body>
+</html>
